@@ -168,7 +168,7 @@ exit $rc
         os.chmod(wrapper_path + ".tmp", 0o755)
         os.replace(wrapper_path + ".tmp", wrapper_path)
 
-    def run(self, job: JobData, workdir: str = DEFAULT_SHARED_MOUNT, timeout: float or None = None) -> dict:
+    def run(self, workdir: str = DEFAULT_SHARED_MOUNT, timeout: float or None = None) -> dict:
         """Execute the payload and return its result.
 
         Orchestrates the full execution lifecycle:
@@ -200,8 +200,8 @@ exit $rc
             json.JSONDecodeError: If ``exit.json`` cannot be parsed.
             OSError: If ``exit.json`` cannot be opened after appearing on disk.
         """
+        job = self._job
         self.prepare(job, workdir=workdir)
-
         user_image = getattr(job, "container_image", None)
         if not user_image:
             raise RuntimeError("Job missing container_image for k8s late-bind")
