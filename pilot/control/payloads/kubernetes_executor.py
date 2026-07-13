@@ -8,7 +8,9 @@ import logging
 import os
 import threading
 import time
+import shlex
 from typing import Any, TextIO
+from urllib.parse import unquote
 
 from pilot.common.errorcodes import ErrorCodes
 from pilot.control.job import send_state
@@ -317,7 +319,8 @@ class Executor(GenericExecutor):
         # The trf (transformation) is an ATLAS concept for non-container execution.
         # With k8s-native, the container image IS the runtime environment,
         # and job.jobparams contains the direct exec string from --exec.
-        cmd = self._Executor__job.jobparams
+        job_params = shlex.split(self._Executor__job.jobparams)
+        cmd = unquote(job_params[job_params.index("-p") + 1])
         if not cmd:
             return errors.UNKNOWNPAYLOADFAILURE, "no execution command (--exec) specified"
 
