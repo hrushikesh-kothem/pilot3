@@ -242,6 +242,12 @@ class Executor(GenericExecutor):
         logger.info(f"Payload execution completed with exit code: {exit_code}")
         logger.info(f"Execution time: {time.time() - start_time:.2f} seconds")
 
+        try:
+            placeholder_content = generate_wrapper_script("sleep", "60", env_dict)
+            write_wrapper_script(fixed_script_dir, placeholder_content)
+        except K8sError as e:
+            logger.warning(f"failed to overwrite wrapper script with placeholder: {e}")
+
         self._restore_container_image(k8s_client)
 
         return exit_code
