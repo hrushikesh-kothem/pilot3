@@ -330,6 +330,12 @@ class Executor(GenericExecutor):
             self._Executor__job, cmd, self._Executor__out, self._Executor__err
         )
 
+        # Updating the job state to either finished or failed
+        state = "finished" if exit_code == 0 else "failed"
+        set_pilot_state(job=self.__job, state=state)
+        if self._Executor__args.update_server:
+            send_state(self._Executor__job, self._Executor__args, self._Executor__job.state)
+        
         if exit_code is None:
             exit_code = errors.K8SNATIVESETUPFAIL
             diagnostics = "k8s-native payload execution failed"
